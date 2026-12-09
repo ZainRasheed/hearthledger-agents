@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    {
+      "id": "hlforge00001",
+      "name": "blacksmith-forge",
+      "schedule": "30 9,21 * * *",
+      "script": "blacksmith_gate.py",
+      "skills": ["statement-forge"],
+      "deliver": "local",
+      "prompt": "Your gate script's output is above. It already parsed new statements and linked transfers. You were woken because something under \"problems\" needs attention. Follow the statement-forge skill for each problem, then report one line per statement. Do not paste real rows, names or amounts."
+    }
+  ]
+}

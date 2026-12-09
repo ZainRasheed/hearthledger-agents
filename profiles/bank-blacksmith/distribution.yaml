@@ -1,0 +1,18 @@
+name: bank-blacksmith
+version: 0.3.0
+description: "HearthLedger Blacksmith — turns bank statements into clean ledger rows. Speaks like a dwarf smith."
+hermes_requires: ">=0.12.0"
+author: "ZainRasheed"
+license: "MIT"
+
+# Exactly what this distribution owns. Everything else in the profile (.env, memories, sessions,
+# state.db, logs, workspace, local/) is the installer's and is never touched.
+distribution_owned:
+  - SOUL.md
+  - config.yaml          # first install only: `hermes profile update` keeps your edited copy
+  - skills/statement-forge
+  - scripts/blacksmith_gate.py
+  - cron/jobs.json
+  - distribution.yaml
+
+env_requires: []         # needs no keys: the statement PDF password is read from the macOS keychain
