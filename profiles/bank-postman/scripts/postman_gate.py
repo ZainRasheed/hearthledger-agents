@@ -39,8 +39,9 @@ def _run(*args):
         return {}, str(data["error"])[:300]
     if p.returncode in (0, 2) and isinstance(data, dict):
         return data, None
-    last = (p.stderr.strip().splitlines() or [""])[-1][:300]
-    return {}, last or f"hearthledger {' '.join(args)} exited {p.returncode} without a JSON result"
+    # stderr is not passed on: it may quote email content, and this output goes into the agent's prompt
+    return {}, (f"hearthledger {' '.join(args)} exited {p.returncode} without a JSON result; "
+                "run it by hand to see why")
 
 
 def decide():
