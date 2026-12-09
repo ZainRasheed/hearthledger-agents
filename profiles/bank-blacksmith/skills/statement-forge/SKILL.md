@@ -30,6 +30,8 @@ For each statement in the context, the `detail` tells you what broke:
 | `row N (date): expected balance …` | a wrapped row, or a column mapped to the wrong field | Step 3 |
 | `opening + rows = …, closing balance says …` | rows missed (a table not recognised as a continuation) | Step 3 |
 | `not a readable PDF` | the file isn't a statement (an ad, a zip) | Step 4 |
+| `closing balance row not found` / `opening balance row not found` | labels differ, or pages were missed | Step 3 |
+| `unexpected <Error> while parsing` | a bug or a very odd file | Step 4 (quote the detail) |
 
 ## Step 2 — header / detection problems
 1. See the layout safely: `$HL --json statement layout <statement_id>`. It shows each table's size
@@ -49,6 +51,14 @@ For each statement in the context, the `detail` tells you what broke:
 ## Step 4 — needs the human
 Report in two or three lines: statement id, account id, what's wrong, and the exact action needed
 (e.g. "add the PDF password to the keychain as `hearthledger-axis-pdf`"). Then stop.
+
+## Notes
+- A statement that is already `parsed` can't be parsed again (that could duplicate rows). Only
+  `received`, `parse_failed` and `unbalanced` statements can be retried.
+- Statements stay in your gate's "problems" on every run until they parse. If one is waiting on the
+  human, repeat the one-line ask; don't retry it in a loop.
+- `the account number printed on the statement doesn't end in this account's last 4 digits`: the file
+  was added under the wrong account. Ask the human; don't change the account.
 
 ## Step 5 — report
 One line per statement: `st_… → parsed (N rows)` or `st_… → still <status>: <reason>`.

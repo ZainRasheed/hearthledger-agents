@@ -27,10 +27,11 @@ def hermes_wakes(stdout):
 
 
 class GateCase(unittest.TestCase):
-    def fake_cli(self, parse_code, parse_out, link_code=0, link_out=None):
+    def fake_cli(self, parse_code, parse_out, link_code=0, link_out=None, listed=None):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        responses = {"parse": (parse_code, parse_out), "link": (link_code, link_out or {"confirmed": 0, "proposed": 0})}
+        responses = {"parse": (parse_code, parse_out), "link": (link_code, link_out or {"confirmed": 0, "proposed": 0}),
+                     "statement": (0, {"statements": listed or []})}
         script = pathlib.Path(tmp.name) / "hearthledger"
         script.write_text(
             "#!" + sys.executable + "\n"
@@ -40,7 +41,7 @@ class GateCase(unittest.TestCase):
             "open(os.environ['GATE_LOG'], 'a').write(cmd + ' ' + os.environ.get('HEARTHLEDGER_ACTOR', '') + '\\n')\n"
             "code, out = R[cmd]\n"
             "if out is not None: print(json.dumps(out))\n"
-            "if code == 1: print('boom: database is locked', file=sys.stderr)\n"
+            "if code not in (0, 2): print('boom: database is locked', file=sys.stderr)\n"
             "sys.exit(code)\n")
         script.chmod(script.stat().st_mode | stat.S_IEXEC)
         self.log = pathlib.Path(tmp.name) / "log"
@@ -95,7 +96,28 @@ class Decisions(GateCase):
     def test_runs_parse_then_link_as_the_blacksmith(self):
         cli = self.fake_cli(0, {"results": [], "parsed": 0, "failed": 0, "inserted": 0})
         self.run_gate(cli)
-        self.assertEqual(self.log.read_text().split("\n")[:2], ["parse bank-blacksmith", "link bank-blacksmith"])
+        self.assertEqual(self.log.read_text().split("\n")[:3],
+                         ["parse bank-blacksmith", "link bank-blacksmith", "statement bank-blacksmith"])
+
+    def test_any_unexpected_exit_code_wakes(self):
+        for code in (2, 127, 137):
+            with self.subTest(code=code):
+                out, summary = self.run_gate(self.fake_cli(code, None))
+                self.assertTrue(hermes_wakes(out))
+                self.assertEqual(summary["problems"][0]["step"], "parse")
+
+    def test_non_object_json_wakes_instead_of_crashing(self):
+        out, summary = self.run_gate(self.fake_cli(0, [1]))
+        self.assertTrue(hermes_wakes(out))
+
+    def test_statements_still_failed_from_earlier_runs_keep_waking(self):
+        cli = self.fake_cli(0, {"results": [], "parsed": 0, "failed": 0, "inserted": 0},
+                            listed=[{"statement_id": "st_old", "status": "unbalanced", "status_detail": "row 3"},
+                                    {"statement_id": "st_ok", "status": "parsed", "status_detail": None}])
+        out, summary = self.run_gate(cli)
+        self.assertTrue(hermes_wakes(out))
+        self.assertEqual(summary["problems"], [{"step": "outstanding", "statement_id": "st_old",
+                                                "status": "unbalanced", "detail": "row 3"}])
 
 
 if __name__ == "__main__":

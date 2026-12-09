@@ -4,7 +4,8 @@ Hermes runs this before the agent. Its stdout is put in the agent's prompt; a la
 {"wakeAgent": false} skips the agent entirely (silent tick). Exit code is 0 whenever the gate
 reached a decision, so Hermes only alerts when the gate itself is broken.
 
-Standard library only. Prints ids, statuses and counts — never narrations, names or amounts.
+Standard library only. Prints ids, statuses, counts and the ledger's own status details, which
+name row numbers and dates only — never narrations, names or amounts.
 """
 
 import json
@@ -23,40 +24,58 @@ def _cli():
 
 
 def _run(*args):
+    """Run one CLI command. Returns (data, error): error is set unless the CLI exited 0 or 2 with a
+    JSON object on stdout (the CLI contract), so a crash, a missing command or a kill always wakes."""
     env = {**os.environ, "HEARTHLEDGER_ACTOR": "bank-blacksmith"}
     try:
         p = subprocess.run([_cli(), "--json", *args], capture_output=True, text=True, timeout=TIMEOUT, env=env)
     except (OSError, subprocess.TimeoutExpired) as e:
-        return 1, {"error": f"{type(e).__name__}: could not run hearthledger {' '.join(args)}"}
+        return {}, f"{type(e).__name__}: could not run hearthledger {' '.join(args)}"
     try:
-        data = json.loads(p.stdout) if p.stdout.strip() else {}
+        data = json.loads(p.stdout) if p.stdout.strip() else None
     except json.JSONDecodeError:
-        data = {"error": "hearthledger printed non-JSON output"}
-    if p.returncode == 1 and "error" not in data:
-        data["error"] = (p.stderr.strip().splitlines() or ["unknown error"])[-1][:300]
-    return p.returncode, data
+        data = None
+    if isinstance(data, dict) and "error" in data:
+        return {}, str(data["error"])[:300]
+    if p.returncode in (0, 2) and isinstance(data, dict):
+        return data, None
+    last = (p.stderr.strip().splitlines() or [""])[-1][:300]
+    return {}, last or f"hearthledger {' '.join(args)} exited {p.returncode} without a JSON result"
 
 
 def decide():
     """Return (summary dict, wake bool)."""
-    summary, problems = {"stage": "blacksmith"}, []
+    summary, problems, reported = {"stage": "blacksmith"}, [], set()
 
-    code, parse = _run("parse")
-    if code == 1:
-        problems.append({"step": "parse", "error": parse.get("error")})
+    parse, err = _run("parse")
+    if err:
+        problems.append({"step": "parse", "error": err})
     else:
         summary["parse"] = {k: parse.get(k, 0) for k in ("parsed", "failed", "inserted")}
         for r in parse.get("results", []):
-            if r.get("status") != "parsed":
+            if isinstance(r, dict) and r.get("status") != "parsed":
+                reported.add(r.get("statement_id"))
                 problems.append({"step": "parse", "statement_id": r.get("statement_id"),
                                  "status": r.get("status"), "detail": r.get("detail")})
 
-    code, link = _run("link")
-    if code == 1:
-        problems.append({"step": "link", "error": link.get("error")})
+    link, err = _run("link")
+    if err:
+        problems.append({"step": "link", "error": err})
     else:
         # Proposed links are the Summarizer's job (it asks the users), not a Blacksmith problem.
         summary["link"] = {k: v for k, v in link.items() if isinstance(v, int)}
+
+    # Statements that failed on an earlier run keep waking the agent until they're resolved, so a
+    # failed or skipped agent run can't lose them.
+    listed, err = _run("statement", "list")
+    if err:
+        problems.append({"step": "statement list", "error": err})
+    else:
+        for st in listed.get("statements", []):
+            if isinstance(st, dict) and st.get("status") in ("parse_failed", "unbalanced") \
+                    and st.get("statement_id") not in reported:
+                problems.append({"step": "outstanding", "statement_id": st.get("statement_id"),
+                                 "status": st.get("status"), "detail": st.get("status_detail")})
 
     if problems:
         summary["problems"] = problems
