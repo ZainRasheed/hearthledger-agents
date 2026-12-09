@@ -51,8 +51,8 @@ The agents expect the ledger checkout at `~/code/hearthledger` (its `bin/hearthl
 | Phase | Agent | State |
 |---|---|---|
 | 3 | Blacksmith (`bank-blacksmith`) | gate + statement-forge skill |
-| 4 | Postman | next |
-| 5 | Summarizer | |
+| 4 | Postman (`bank-postman`) | read-only fetch gate + mailbox-setup skill |
+| 5 | Summarizer | next |
 | 6 | Onboarder (`bank-account-clerk`) | profile exists, adopted in its phase |
 | 7 | Steward (`bank-steward-orchestrator`) | profile exists, adopted in its phase |
 

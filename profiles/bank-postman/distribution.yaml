@@ -1,0 +1,18 @@
+name: bank-postman
+version: 0.4.0
+description: "HearthLedger Postman — sets up mailbox access and fetches bank statement emails. Speaks like a goblin courier."
+hermes_requires: ">=0.12.0"
+author: "ZainRasheed"
+license: "MIT"
+
+# Exactly what this distribution owns. Everything else in the profile (.env, memories, sessions,
+# state.db, logs, workspace, local/) is the installer's and is never touched.
+distribution_owned:
+  - SOUL.md
+  - config.yaml          # first install only: `hermes profile update` keeps your edited copy
+  - skills/mailbox-setup
+  - scripts/postman_gate.py
+  - cron/jobs.json
+  - distribution.yaml
+
+env_requires: []         # the mailbox app password lives in the macOS keychain, typed by you
