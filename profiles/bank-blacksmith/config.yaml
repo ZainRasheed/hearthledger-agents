@@ -1,0 +1,7 @@
+# Local model through LM Studio. No keys: the server is on this machine.
+model:
+  default: qwen/qwen4-35b-a3b
+  provider: lmstudio
+  base_url: http://127.0.0.1:1234/v1
+  context_length: 131072
+  api_mode: chat_completions

@@ -17,22 +17,44 @@ skills, schedules and gate scripts. It never holds their live state, memories or
 Agents hand work to each other as linked cards on the Hermes kanban, one at a time, so they share a
 single local model without fighting over it.
 
-## Layout (filled in phase by phase)
+## Layout
+
+Each agent is a [Hermes profile distribution](https://hermes-agent.nousresearch.com/docs/user-guide/profile-distributions):
 
 ```text
 profiles/<agent>/
-  SOUL.md          persona and standing rules
-  skills/          the agent's skills
-  cron.yaml        schedule specs
-scripts/           gate scripts installed into ~/.hermes/scripts/
-install.sh         copies templates into ~/.hermes (dry run by default)
+  distribution.yaml   manifest; distribution_owned lists exactly what gets installed
+  SOUL.md             persona and standing rules
+  config.yaml         model settings (local LM Studio); kept if you edit it
+  skills/<skill>/     the agent's skills
+  scripts/            cron gate scripts (stdlib Python)
+  cron/jobs.json      schedules; installed PAUSED
+tests/                gate scripts against a fake ledger CLI; distribution consistency
+install.sh            dry run by default; --apply runs `hermes profile install`
 ```
 
-`install.sh` never touches a profile's `state.db`, `.env`, memories or sessions.
+Hermes never copies or replaces a profile's `.env`, memories, sessions, `state.db` or logs.
+
+## Install
+
+```bash
+./install.sh            # dry run
+./install.sh --apply    # install or update every profile
+hermes -p bank-blacksmith cron list
+hermes -p bank-blacksmith cron resume blacksmith-forge   # when you're ready
+```
+
+The agents expect the ledger checkout at `~/code/hearthledger` (its `bin/hearthledger`).
 
 ## Status
 
-Phase 0: repo and leak guardrails. See the HearthLedger repo for the full phase plan.
+| Phase | Agent | State |
+|---|---|---|
+| 3 | Blacksmith (`bank-blacksmith`) | gate + statement-forge skill |
+| 4 | Postman | next |
+| 5 | Summarizer | |
+| 6 | Onboarder (`bank-account-clerk`) | profile exists, adopted in its phase |
+| 7 | Steward (`bank-steward-orchestrator`) | profile exists, adopted in its phase |
 
 ## Data and secrets
 

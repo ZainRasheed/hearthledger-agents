@@ -75,3 +75,10 @@ backups/
 bot_relay/
 cron/output/
 cron/*.db*
+
+# Distribution layout: only cron/jobs.json is authored; the rest of cron/ is runtime state.
+profiles/*/cron/*
+!profiles/*/cron/jobs.json
+profiles/*/skills/.*
+profiles/*/local/
+.distribution-lock*
