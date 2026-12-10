@@ -1,0 +1,29 @@
+{
+  "jobs": [
+    {
+      "id": "hlsumtag0001",
+      "name": "summarizer-tag",
+      "schedule": "0 10,22 * * *",
+      "script": "summarizer_tag_gate.py",
+      "skills": ["ledger-tagging"],
+      "deliver": "local",
+      "prompt": "Your gate script's output is above: rules and history already tagged what they could. If it shows problems, report them in one line. Otherwise tag the rows left using the ledger-tagging skill (at most 4 batches), then report in one line."
+    },
+    {
+      "id": "hlsumask0001",
+      "name": "summarizer-ask",
+      "schedule": "0 19 * * *",
+      "script": "summarizer_ask_gate.py",
+      "deliver": "local",
+      "prompt": "Your gate script's output is above. It composes and sends question batches to WhatsApp by itself; you were woken because something under \"problems\" failed. Say in one or two lines what failed and what the user should check (see docs/whatsapp-setup.md in hearthledger-agents). Never paste question text, names or amounts."
+    },
+    {
+      "id": "hlsumrep0001",
+      "name": "summarizer-month",
+      "schedule": "0 9 1 * *",
+      "skills": ["period-report"],
+      "deliver": "local",
+      "prompt": "Write last month's household summary with the period-report skill."
+    }
+  ]
+}

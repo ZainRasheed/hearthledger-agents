@@ -52,7 +52,7 @@ The agents expect the ledger checkout at `~/code/hearthledger` (its `bin/hearthl
 |---|---|---|
 | 3 | Blacksmith (`bank-blacksmith`) | gate + statement-forge skill |
 | 4 | Postman (`bank-postman`) | read-only fetch gate + mailbox-setup skill |
-| 5 | Summarizer | next |
+| 5 | Summarizer (`bank-summarizer`) | tag gate, WhatsApp ask gate, tagging / answers / monthly-report skills ([WhatsApp setup](docs/whatsapp-setup.md)) |
 | 6 | Onboarder (`bank-account-clerk`) | profile exists, adopted in its phase |
 | 7 | Steward (`bank-steward-orchestrator`) | profile exists, adopted in its phase |
 
