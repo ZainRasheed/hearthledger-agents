@@ -12,7 +12,7 @@ whatsapp:
   unauthorized_dm_behavior: ignore   # strangers who message the bot get no reply
   group_policy: allowlist            # only the group(s) in WHATSAPP_GROUP_ALLOWED_USERS
   reply_prefix: ""
-group_sessions_per_user: false       # one conversation per group, so replies see the batch context
+group_sessions_per_user: true        # one conversation per person; the batch ref links replies to questions
 display:
   platforms:
     whatsapp:

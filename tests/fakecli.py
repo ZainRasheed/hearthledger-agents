@@ -67,7 +67,10 @@ class GateCase(unittest.TestCase):
     def run_gate(self, cli, env_extra=None):
         if not hasattr(self, "log"):
             self.log = pathlib.Path(tempfile.mkdtemp()) / "log"
-        env = {**os.environ, "HEARTHLEDGER_BIN": cli, "GATE_LOG": str(self.log), **(env_extra or {})}
+        # Never let a gate reach the real `hermes` (it could send a message): a dead path unless a
+        # test supplies a fake.
+        env = {**os.environ, "HEARTHLEDGER_BIN": cli, "GATE_LOG": str(self.log),
+               "HERMES_BIN": "/nonexistent/hermes", **(env_extra or {})}
         env = {k: v for k, v in env.items() if v is not None}
         p = subprocess.run([sys.executable, str(self.GATE)], capture_output=True, text=True, env=env, timeout=60)
         self.assertEqual(p.returncode, 0, p.stderr)
