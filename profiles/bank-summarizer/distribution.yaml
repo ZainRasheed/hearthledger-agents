@@ -1,0 +1,24 @@
+name: bank-summarizer
+version: 0.5.0
+description: "HearthLedger Summarizer — tags and summarises transactions, asks the household on WhatsApp, writes the monthly summary. Speaks like a high elf archivist."
+hermes_requires: ">=0.12.0"
+author: "ZainRasheed"
+license: "MIT"
+
+# Exactly what this distribution owns. Everything else in the profile (.env, the WhatsApp session in
+# platforms/whatsapp, memories, sessions, state.db, logs, workspace, local/) is the installer's and
+# is never touched.
+distribution_owned:
+  - SOUL.md
+  - config.yaml          # first install only: `hermes profile update` keeps your edited copy
+  - skills/ledger-tagging
+  - skills/whatsapp-answers
+  - skills/period-report
+  - scripts/summarizer_tag_gate.py
+  - scripts/summarizer_ask_gate.py
+  - cron/jobs.json
+  - distribution.yaml
+
+# Optional, set by you in the profile's .env once WhatsApp is paired (docs/whatsapp-setup.md):
+# HEARTHLEDGER_WHATSAPP_TO, WHATSAPP_MODE, WHATSAPP_ALLOWED_USERS, WHATSAPP_GROUP_ALLOWED_USERS.
+env_requires: []

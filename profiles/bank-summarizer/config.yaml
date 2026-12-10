@@ -1,0 +1,20 @@
+# Local model through LM Studio. No keys: the server is on this machine.
+model:
+  default: qwen/qwen4-35b-a3b
+  provider: lmstudio
+  base_url: http://127.0.0.1:1234/v1
+  context_length: 131072
+  api_mode: chat_completions
+
+# WhatsApp (bot mode, paired by you: see docs/whatsapp-setup.md). Safe defaults only; the group id
+# and phone numbers go in this profile's .env, never here.
+whatsapp:
+  unauthorized_dm_behavior: ignore   # strangers who message the bot get no reply
+  group_policy: allowlist            # only the group(s) in WHATSAPP_GROUP_ALLOWED_USERS
+  reply_prefix: ""
+group_sessions_per_user: true        # one conversation per person; the batch ref links replies to questions
+display:
+  platforms:
+    whatsapp:
+      tool_progress: "off"
+      interim_assistant_messages: false
