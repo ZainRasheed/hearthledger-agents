@@ -1,0 +1,13 @@
+{
+  "jobs": [
+    {
+      "id": "hlpost000001",
+      "name": "postman-fetch",
+      "schedule": "0 9,21 * * *",
+      "script": "postman_gate.py",
+      "skills": ["mailbox-setup"],
+      "deliver": "local",
+      "prompt": "Your gate script's output is above. It already fetched new statement emails (read-only). You were woken because something under \"problems\" needs attention. Use the mailbox-setup skill's 'Fixing gate problems' table, then report in one or two lines what the user must do. Never ask for or repeat a password, and never paste addresses or subjects."
+    }
+  ]
+}
